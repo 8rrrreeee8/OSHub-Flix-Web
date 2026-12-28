@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import {
   webURL,
   vlcURL,
+  mediaExt,
+  playbackFacts,
+  mediaCapabilities,
+  safariBrowser,
+  players,
+  platformOf,
   visibleTitle,
   visibleCountry,
   films,
@@ -257,6 +263,81 @@ test("Device storage helpers round-trip oshub_flix_* keys and tolerate broken da
   assert.equal(store.getItem(STORAGE_KEYS.favorites), null);
   assert.equal(readStored(null, STORAGE_KEYS.favorites, "none"), "none");
   assert.equal(writeStored(null, STORAGE_KEYS.favorites, []), false);
+});
+test("Player URLs stay single-encoded for UTF-8, spaces and query tokens", () => {
+  const raw =
+    "http://cdn.example:8080/new film/قسمت ۱ [02].mkv?token=a%2Bb&p=2+3#one";
+  const url = webURL(raw);
+  assert.equal(
+    url,
+    "http://cdn.example:8080/new%20film/%D9%82%D8%B3%D9%85%D8%AA%20%DB%B1%20%5B02%5D.mkv?token=a%2Bb&p=2+3#one",
+  );
+  // Normalizing an already normalized link must not double-encode anything.
+  assert.equal(webURL(url), url);
+  assert.ok(!/%25(20|5B|D8|D9)/i.test(url));
+  assert.equal(mediaExt(url), "mkv");
+  assert.equal(mediaExt("http://cdn.example/live/index.m3u8?sig=1"), "m3u8");
+  assert.equal(mediaExt("https://cdn.example/stream"), "");
+  assert.equal(mediaExt("not a url"), "");
+});
+test("Mixed-content and Safari MKV playback facts pick the right fallback", () => {
+  const chrome =
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+  const iphoneSafari =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const androidChrome =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  const macSafari =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  const movie = "http://peer.tci.cdn.146.dlserver9090.info/film1/film.mkv";
+  const mp4 = "http://peer.tci.cdn.146.dlserver9090.info/tizer/t.mp4";
+  assert.equal(platformOf(iphoneSafari, true), "ios");
+  assert.equal(platformOf(androidChrome, true), "android");
+  assert.equal(safariBrowser(iphoneSafari), true);
+  assert.equal(safariBrowser(macSafari), true);
+  assert.equal(safariBrowser(chrome), false);
+  assert.equal(safariBrowser(androidChrome), false);
+  assert.deepEqual(playbackFacts(movie, "https:", chrome, "desktop"), {
+    ext: "mkv",
+    mkv: true,
+    mixed: true,
+    safari: false,
+    safariMkv: false,
+  });
+  assert.deepEqual(playbackFacts(movie, "https:", iphoneSafari, "ios"), {
+    ext: "mkv",
+    mkv: true,
+    mixed: true,
+    safari: true,
+    safariMkv: true,
+  });
+  assert.deepEqual(playbackFacts(mp4, "https:", iphoneSafari, "ios"), {
+    ext: "mp4",
+    mkv: false,
+    mixed: true,
+    safari: true,
+    safariMkv: false,
+  });
+  assert.equal(playbackFacts(movie, "http:", chrome, "desktop").mixed, false);
+  assert.equal(
+    playbackFacts("https://cdn.example/a.mkv", "https:", iphoneSafari, "ios")
+      .safariMkv,
+    true,
+  );
+  assert.equal(
+    playbackFacts("https://cdn.example/a.mkv", "https:", androidChrome, "android")
+      .safariMkv,
+    false,
+  );
+  assert.deepEqual(
+    mediaCapabilities((t) => (t.startsWith("video/mp4") ? "probably" : "")),
+    { mkv: false, mp4: true },
+  );
+  assert.deepEqual(mediaCapabilities(() => ""), { mkv: false, mp4: false });
+  assert.equal(
+    players("http://cdn.example/a%20b.mkv", "windows")[0].url,
+    "potplayer:http://cdn.example/a%20b.mkv",
+  );
 });
 test("Restricted thumbnails never accept redirects, video files or arbitrary origins", async () => {
   const good =

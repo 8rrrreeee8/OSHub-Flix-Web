@@ -3,8 +3,11 @@ import { artPath } from "../lib/art";
 
 import { useEffect, useRef, useState } from "react";
 import {
+  Check,
   ChevronLeft,
   ChevronDown,
+  CircleAlert,
+  Copy as CopyIcon,
   Download,
   ExternalLink,
   ListVideo,
@@ -12,6 +15,7 @@ import {
   RotateCw,
   TrafficCone,
   CircleHelp,
+  X,
 } from "lucide-react";
 import {
   describe,
@@ -26,9 +30,12 @@ import {
   story,
   trailer,
   platformOf,
+  mediaCapabilities,
+  playbackFacts,
   vlcInstall,
   vlcURL,
   webURL,
+  type Platform,
   type Source,
   type Film,
   type Action,
@@ -126,8 +133,7 @@ function Choices({
   const selected = preferred(normal, prefs.quality);
   const [picked, setPicked] = useState("");
   const [downloading, setDownloading] = useState<Source | null>(null);
-  const [playing, setPlaying] = useState("");
-  const [videoError, setVideoError] = useState(false);
+  const [playing, setPlaying] = useState<Source | null>(null);
   const [need, setNeed] = useState<{
     name: string;
     url: string;
@@ -151,7 +157,11 @@ function Choices({
         setNeed({ name, url, action, s: src });
     }, 1800);
   };
-  const open = async (
+  // Playback history and downloads live on this device; trailers are never recorded.
+  const save = (action: Action, s: Source) => {
+    if (selection && !trailer(s)) record(action, selection, label || "", s);
+  };
+  const open = (
     e: React.MouseEvent,
     action: Action,
     s: Source,
@@ -159,14 +169,22 @@ function Choices({
     newTab = false,
     stay = false,
   ) => {
-    if (!selection || trailer(s)) return;
     e.preventDefault();
-    // Playback history and downloads are stored locally on this device.
-    record(action, selection, label || "", s);
+    save(action, s);
     if (stay) return true;
     if (newTab) window.open(href, "_blank", "noopener,noreferrer");
     else window.location.href = href;
     return true;
+  };
+  const launchExternal = (name: string, href: string, s: Source) => {
+    setPlaying(null);
+    if (platform === "android") {
+      setNeed({ name, url: href, action: "stream", s });
+      return;
+    }
+    tryApp(name, href, "stream", s);
+    save("stream", s);
+    window.location.href = href;
   };
   function row(s: Source, i: number) {
     const isPicked = picked === s.url + i;
@@ -208,30 +226,29 @@ function Choices({
         </div>
         {isPicked && (
           <div className="playerChips">
-            {platform === "tv" && (
+            {(direct(s) || trailer(s) || platform === "tv") && (
               <button
-                onClick={async (e) => {
-                  setVideoError(false);
-                  if (await open(e, "stream", s, s.url, false, true))
-                    setPlaying(s.url);
+                onClick={(e) => {
+                  if (open(e, "stream", s, s.url, false, true)) setPlaying(s);
                 }}
               >
-                ▶ پخش در مرورگر تلویزیون
+                {platform === "tv"
+                  ? "▶ پخش در مرورگر تلویزیون"
+                  : "▶ پخش در مرورگر"}
               </button>
             )}
+            <a
+              className="tabChip"
+              href={s.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={"پخش مستقیم در تب جدید، " + sourceName(s)}
+              onClick={() => save("stream", s)}
+            >
+              ↗ پخش مستقیم (تب جدید)
+            </a>
             {platform !== "tv" && (
               <>
-                {direct(s) && (
-                  <button
-                    onClick={async (e) => {
-                      setVideoError(false);
-                      if (await open(e, "stream", s, s.url, false, true))
-                        setPlaying(s.url);
-                    }}
-                  >
-                    ▶ پخش در مرورگر
-                  </button>
-                )}
                 <a
                   href={vlcURL(s.url, "stream", platform)}
                   onClick={(e) => {
@@ -312,31 +329,15 @@ function Choices({
         <p className="muted">هنوز لینکی برای این عنوان منتشر نشده است.</p>
       )}
       {playing && (
-        <div
-          className="videoBackdrop"
-          role="presentation"
-          onClick={() => setPlaying("")}
-        >
-          <div className="videoCard" onClick={(e) => e.stopPropagation()}>
-            <video
-              key={playing}
-              src={playing}
-              controls
-              autoPlay
-              playsInline
-              onError={() => setVideoError(true)}
-            />
-            {videoError && (
-              <p className="muted">
-                پخش این فایل در مرورگر ممکن نیست؛ از VLC یا پلیر دیگری استفاده
-                کن.
-              </p>
-            )}
-            <button className="confirmStay" onClick={() => setPlaying("")}>
-              بستن
-            </button>
-          </div>
-        </div>
+        <VideoPlayer
+          key={playing.url}
+          source={playing}
+          title={label}
+          platform={platform}
+          onClose={() => setPlaying(null)}
+          onLaunch={(s) => save("stream", s)}
+          onExternal={launchExternal}
+        />
       )}
       {downloading && (
         <div
@@ -447,6 +448,212 @@ function Choices({
         </div>
       )}
       <VLCHelp />
+    </div>
+  );
+}
+const noReferrer = {
+  referrerpolicy: "no-referrer",
+} as unknown as React.VideoHTMLAttributes<HTMLVideoElement>;
+function VideoPlayer({
+  source,
+  title,
+  platform,
+  onClose,
+  onLaunch,
+  onExternal,
+}: {
+  source: Source;
+  title?: string;
+  platform: Platform;
+  onClose: () => void;
+  onLaunch: (s: Source) => void;
+  onExternal: (name: string, href: string, s: Source) => void;
+}) {
+  const { copy, say } = useShell();
+  const url = source.url;
+  const [failed, setFailed] = useState(false);
+  const [works, setWorks] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [caps] = useState(() => {
+    if (typeof document === "undefined") return { mkv: false, mp4: false };
+    const probe = document.createElement("video");
+    return mediaCapabilities((type) => probe.canPlayType(type));
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+  const pageProtocol =
+    typeof window === "undefined" ? "https:" : window.location.protocol;
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  const facts = playbackFacts(url, pageProtocol, ua, platform);
+  const external =
+    platform === "tv"
+      ? []
+      : [
+          ...(vlcURL(url, "stream", platform)
+            ? [{ name: "VLC", url: vlcURL(url, "stream", platform) }]
+            : []),
+          ...players(url, platform),
+        ];
+  const externalFirst = facts.safariMkv && external.length > 0;
+  const newTabPrimary = !externalFirst && (facts.mixed || failed);
+  const showNote = !failed && !works && (facts.mixed || facts.safariMkv);
+  const heading = title || sourceName(source);
+  const meta = [source.quality, source.type.toUpperCase()]
+    .filter(Boolean)
+    .join(" · ");
+  const issueTitle =
+    facts.mixed && facts.safariMkv
+      ? "لینک http است و فایل MKV؛ نه داخل صفحه پخش می‌شود نه در سافاری"
+      : facts.mixed
+        ? "این لینک http است و سایت https — پخش داخل صفحه مسدود می‌شود"
+        : facts.safariMkv
+          ? "سافاری فایل MKV را پخش نمی‌کند"
+          : "پخش داخل مرورگر ممکن نشد";
+  const parts: string[] = [];
+  if (facts.mixed)
+    parts.push(
+      "لینک‌های این سرورها http هستند ولی OSHub Flix روی https باز شده؛ مرورگرها برای امنیت، پخش ویدیوی http داخل صفحهٔ https را مسدود می‌کنند.",
+      "دکمهٔ «باز کردن مستقیم در مرورگر (تب جدید)» لینک را در تب جدا باز می‌کند و این محدودیت را ندارد. اگر باز هم باز نشد، VPN را خاموش کن — سرورهای دانلود فقط با آی‌پی ایران در دسترس‌اند.",
+    );
+  if (facts.safariMkv)
+    parts.push(
+      "سافاری روی آیفون و آیپد فایل MKV را به‌صورت داخلی پخش نمی‌کند.",
+      "دکمهٔ VLC یا Infuse یا Outplayer را بزن تا ویدیو در همان برنامه باز شود؛ یا لینک را کپی کن و داخل پلیر واردش کن.",
+    );
+  if (failed && !facts.mixed && !facts.safariMkv)
+    parts.push(
+      facts.mkv
+        ? caps.mkv
+          ? "این فایل MKV است؛ ممکن است کدک آن (مثلاً HEVC یا AC3) در این مرورگر پشتیبانی نشود."
+          : "این فایل MKV است و این مرورگر پشتیبانی از MKV را اعلام نکرده؛ ممکن است کدک آن هم پشتیبانی نشود."
+        : "پخش این فایل داخل مرورگر ممکن نشد؛ ممکن است کدک فایل پشتیبانی نشود یا سرور با آی‌پی فعلی در دسترس نباشد.",
+      "«باز کردن مستقیم در مرورگر (تب جدید)» را امتحان کن؛ اگر باز نشد VPN را خاموش کن (سرورها فقط با آی‌پی ایران در دسترس‌اند) یا از VLC استفاده کن.",
+    );
+  const noteText =
+    facts.mixed && facts.safariMkv
+      ? "لینک http است و فایل MKV؛ از VLC یا Infuse استفاده کن."
+      : facts.mixed
+        ? "لینک http است و سایت https؛ مرورگرها پخش داخل صفحه را مسدود می‌کنند — «باز کردن مستقیم در تب جدید» را بزن."
+        : "سافاری فایل MKV را پخش نمی‌کند؛ از VLC / Infuse / Outplayer استفاده کن.";
+  const copyLink = async () => {
+    try {
+      await copy(url);
+      say("لینک ویدیو کپی شد");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1650);
+    } catch {}
+  };
+  return (
+    <div className="videoBackdrop" role="presentation" onClick={onClose}>
+      <div
+        className="videoCard"
+        role="dialog"
+        aria-modal="true"
+        aria-label={"پخش در مرورگر: " + heading}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="videoHead">
+          <div className="videoTitles">
+            <span className="videoKicker">
+              <Play size={13} fill="currentColor" /> پخش در مرورگر
+            </span>
+            <h3 dir="auto">{heading}</h3>
+            {!!meta && <small dir="auto">{meta}</small>}
+          </div>
+          <button
+            className="videoClose"
+            onClick={onClose}
+            aria-label="بستن پخش‌کننده"
+          >
+            <X size={22} />
+          </button>
+        </header>
+        <div className="videoStage">
+          {!failed && (
+            <video
+              key={url}
+              className="videoEl"
+              {...noReferrer}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              onError={() => setFailed(true)}
+              onLoadedMetadata={() => setWorks(true)}
+              onPlaying={() => {
+                setWorks(true);
+                setFailed(false);
+              }}
+            >
+              <source src={url} onError={() => setFailed(true)} />
+            </video>
+          )}
+          {failed && (
+            <section className="videoDiag" role="alert">
+              <span className="videoDiagIcon" aria-hidden="true">
+                <CircleAlert size={22} />
+              </span>
+              <div>
+                <h4>{issueTitle}</h4>
+                {parts.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+        {showNote && (
+          <p className="videoNote">
+            <CircleAlert size={16} />
+            <span>{noteText}</span>
+          </p>
+        )}
+        <div className="videoActions">
+          <a
+            className={"videoAction" + (newTabPrimary ? " primary" : "")}
+            href={url}
+            target="_blank"
+            rel="noreferrer noopener"
+            onClick={() => onLaunch(source)}
+          >
+            <ExternalLink size={18} />
+            <span>باز کردن مستقیم در مرورگر (تب جدید)</span>
+          </a>
+          {external.map((p, i) => (
+            <a
+              key={p.name}
+              className={
+                "videoAction" + (externalFirst && i === 0 ? " primary" : "")
+              }
+              href={p.url}
+              onClick={(e) => {
+                e.preventDefault();
+                onExternal(p.name, p.url, source);
+              }}
+              aria-label={"پخش در " + p.name}
+            >
+              <Play size={16} fill="currentColor" />
+              <span>{p.name}</span>
+            </a>
+          ))}
+          <button
+            className="videoAction"
+            onClick={copyLink}
+            aria-label="کپی لینک ویدیو"
+          >
+            {copied ? <Check size={18} /> : <CopyIcon size={18} />}
+            <span>{copied ? "کپی شد" : "کپی لینک"}</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

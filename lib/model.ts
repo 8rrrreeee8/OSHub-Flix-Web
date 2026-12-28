@@ -174,6 +174,52 @@ export function platformOf(ua: string, touch = false): Platform {
   if (/windows/i.test(ua)) return "windows";
   return "desktop";
 }
+export const safariBrowser = (ua: string) =>
+  /safari/i.test(ua) &&
+  !/chrome|chromium|crios|android|edg|opr|fxios|firefox/i.test(ua);
+export function mediaExt(value: string) {
+  const url = webURL(value);
+  if (!url) return "";
+  try {
+    const match = new URL(url).pathname.toLowerCase().match(/\.([a-z0-9]{2,5})$/);
+    return match ? match[1] : "";
+  } catch {
+    return "";
+  }
+}
+export type PlaybackFacts = {
+  ext: string;
+  mkv: boolean;
+  mixed: boolean;
+  safari: boolean;
+  safariMkv: boolean;
+};
+// Mixed media is blocked inside an https page, and Safari cannot decode MKV.
+export function playbackFacts(
+  url: string,
+  pageProtocol: string,
+  ua: string,
+  platform: Platform,
+): PlaybackFacts {
+  const ext = mediaExt(url);
+  const mkv = ext === "mkv";
+  const mixed = pageProtocol === "https:" && /^http:\/\//i.test(url);
+  const safari = platform === "ios" || safariBrowser(ua);
+  return { ext, mkv, mixed, safari, safariMkv: mkv && safari };
+}
+export type MediaCapabilities = { mkv: boolean; mp4: boolean };
+export function mediaCapabilities(
+  canPlayType: (type: string) => string,
+): MediaCapabilities {
+  return {
+    mkv:
+      !!canPlayType("video/x-matroska") ||
+      !!canPlayType('video/x-matroska; codecs="avc1.4d401f, mp4a.40.2"'),
+    mp4:
+      !!canPlayType("video/mp4") ||
+      !!canPlayType('video/mp4; codecs="avc1.4d401f, mp4a.40.2"'),
+  };
+}
 export const vlcInstall: Record<Platform, string> = {
   ios: appStore,
   android: "https://play.google.com/store/apps/details?id=org.videolan.vlc",
@@ -369,6 +415,9 @@ export function players(value: string, platform: Platform): Player[] {
           "playerxtreme://x-callback-url/play?url=" + encodeURIComponent(url),
       },
     ];
+  // PotPlayer registers the `potplayer:` handler on Windows; Chromium 130+
+  // mangles `potplayer://http://…`, while the opaque form keeps the URL intact.
+  if (platform === "windows") return [{ name: "PotPlayer", url: "potplayer:" + url }];
   return [];
 }
 export type PlayerSource = { label: string; url: string };
