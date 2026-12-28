@@ -7,6 +7,7 @@ import {
   playbackFacts,
   mediaCapabilities,
   safariBrowser,
+  isIOSNonSafari,
   players,
   platformOf,
   visibleTitle,
@@ -338,6 +339,35 @@ test("Mixed-content and Safari MKV playback facts pick the right fallback", () =
     players("http://cdn.example/a%20b.mkv", "windows")[0].url,
     "potplayer:http://cdn.example/a%20b.mkv",
   );
+});
+test("iOS install guide asks non-Safari browsers to open the page in Safari", () => {
+  const iphoneSafari =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ipadSafariDesktopMode =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+  const iphoneChrome =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
+  const iphoneFirefox =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/131.0 Mobile/15E148 Safari/605.1.15";
+  const iphoneInstagram =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.20.109 (iPhone15,3; iOS 18_0; en_US)";
+  const iphoneTelegram =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1 Telegram 11.0";
+  const iphoneWebView =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+  const androidChrome =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  const macSafari =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  assert.equal(isIOSNonSafari(iphoneSafari, true), false);
+  assert.equal(isIOSNonSafari(ipadSafariDesktopMode, true), false);
+  assert.equal(isIOSNonSafari(iphoneChrome, true), true);
+  assert.equal(isIOSNonSafari(iphoneFirefox, true), true);
+  assert.equal(isIOSNonSafari(iphoneInstagram, true), true);
+  assert.equal(isIOSNonSafari(iphoneTelegram, true), true);
+  assert.equal(isIOSNonSafari(iphoneWebView, true), true);
+  assert.equal(isIOSNonSafari(androidChrome, true), false);
+  assert.equal(isIOSNonSafari(macSafari, false), false);
 });
 test("Restricted thumbnails never accept redirects, video files or arbitrary origins", async () => {
   const good =

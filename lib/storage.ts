@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
   history: "oshub_flix_history",
   downloads: "oshub_flix_downloads",
   prefs: "oshub_flix_prefs",
+  installDismissed: "oshub_install_dismissed_v1",
+  installInstalled: "oshub_install_installed_v1",
 } as const;
 
 export function storageOrNull(): StorageLike | null {

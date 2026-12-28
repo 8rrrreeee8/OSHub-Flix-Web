@@ -60,7 +60,7 @@ export const titles: Record<Tab, string> = {
 };
 export type Selection = { film: Film; season?: number; episode?: number };
 export type Layer =
-  | { type: "direct" | "install" }
+  | { type: "direct" }
   | { type: "poster"; film: Film }
   | {
       type: "sources";
@@ -84,6 +84,7 @@ export type Shell = {
   select: (sel: Selection) => void;
   back: () => void;
   open: (layer: Layer) => void;
+  openInstall: () => void;
   say: (value: string) => void;
   toast: string;
   copy: (value: string) => Promise<void>;

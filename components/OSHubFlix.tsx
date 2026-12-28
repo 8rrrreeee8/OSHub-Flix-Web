@@ -54,6 +54,7 @@ import Home from "./Home";
 import { Detail, Overlay } from "./Media";
 import { Browse, SearchView } from "./Browse";
 import { Favorites, Records, Settings } from "./Library";
+import { InstallPrompt } from "./InstallPrompt";
 
 type Screen = { tab: Tab; detail?: Selection; layer?: Layer };
 const root: Screen = { tab: "home" };
@@ -255,6 +256,7 @@ export default function OSHubFlix() {
   }, [pendingSave, resolved.data, resolved.state, setData]);
   const [prefs, setPrefs] = useState<Prefs>(initialPrefs);
   const [mounted, setMounted] = useState(false);
+  const [installGuide, setInstallGuide] = useState(false);
   const [toast, setToast] = useState("");
   const [need, setNeed] = useState("");
   useEffect(() => {
@@ -452,6 +454,7 @@ export default function OSHubFlix() {
     select,
     back,
     open,
+    openInstall: () => setInstallGuide(true),
     revision,
     reload: () => setRevision((v) => v + 1),
     data,
@@ -499,6 +502,11 @@ export default function OSHubFlix() {
         {!detail && <Bottom />}
         <SideNav />
         {layer && <Overlay layer={layer} close={back} />}
+        <InstallPrompt
+          auto={tab === "home" && !detail && !layer && !need}
+          manual={installGuide}
+          onManualClose={() => setInstallGuide(false)}
+        />
         {need && (
           <div
             className="confirmBackdrop"

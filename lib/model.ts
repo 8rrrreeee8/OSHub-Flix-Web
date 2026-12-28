@@ -177,6 +177,13 @@ export function platformOf(ua: string, touch = false): Platform {
 export const safariBrowser = (ua: string) =>
   /safari/i.test(ua) &&
   !/chrome|chromium|crios|android|edg|opr|fxios|firefox/i.test(ua);
+// In-app webviews and third-party iOS browsers cannot reliably add a web app
+// to the home screen; iOS only keeps Add to Home Screen in Safari itself.
+const iosInApp =
+  /instagram|telegram|fbav|fban|fb_iab|line\/|snapchat|whatsapp|tiktok|twitter|gsa\/|crios|fxios|edgios|opios|duckduckgo|yandex|ucbrowser|brave/i;
+export const isIOSNonSafari = (ua: string, touch = false) =>
+  platformOf(ua, touch) === "ios" &&
+  (iosInApp.test(ua) || !safariBrowser(ua));
 export function mediaExt(value: string) {
   const url = webURL(value);
   if (!url) return "";

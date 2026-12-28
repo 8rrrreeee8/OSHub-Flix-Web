@@ -93,6 +93,11 @@ try {
   await page.waitForFunction(
     () => document.querySelector(".rail")?.children.length === 1,
   );
+  const installPrompt = page.locator(".installPrompt");
+  if (await installPrompt.count()) {
+    await tap("متوجه شدم");
+    await installPrompt.waitFor({ state: "hidden" });
+  }
   assert.equal(await first("html").getAttribute("dir"), "rtl");
   for (const [width, height] of [
     [320, 568],

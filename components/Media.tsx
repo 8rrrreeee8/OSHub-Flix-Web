@@ -708,48 +708,6 @@ function Direct() {
     </>
   );
 }
-function Install({ close }: { close: () => void }) {
-  const platform = usePlatform();
-  const steps =
-    platform === "ios"
-      ? [
-          "این صفحه را در سافاری باز کن.",
-          "در منوی اشتراک‌گذاری، «افزودن به صفحهٔ اصلی» (Add to Home Screen) را انتخاب کن.",
-          "اگر گزینهٔ Open as Web App را دیدی، روشنش کن و «افزودن» را بزن.",
-        ]
-      : platform === "android"
-        ? [
-            "این صفحه را در کروم باز کن.",
-            "منوی سه‌نقطه را بزن و «افزودن به صفحهٔ اصلی» یا «نصب برنامه» را انتخاب کن.",
-            "«نصب» را بزن تا OSHub Flix مثل یک برنامه روی صفحهٔ اصلی بیاید.",
-          ]
-        : [
-            "این صفحه را در کروم یا اج باز کن.",
-            "در نوار آدرس روی آیکن نصب بزن، یا از منوی مرورگر «نصب OSHub Flix» را انتخاب کن.",
-            "«نصب» را بزن تا OSHub Flix مثل یک برنامهٔ دسکتاپ باز شود.",
-          ];
-  const title =
-    platform === "ios"
-      ? "نصب روی آیفون و آیپد"
-      : platform === "android"
-        ? "نصب روی اندروید"
-        : platform === "windows"
-          ? "نصب روی ویندوز"
-          : "نصب روی دسکتاپ";
-  return (
-    <Sheet title={title} close={close}>
-      <ol className="steps">
-        {steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
-      <h4 className="helpSubTitle">نصب پلیر</h4>
-      <PlayerInstallList players={playerInstalls(platform)} />
-      <h4 className="helpSubTitle">نصب دانلودمنیجر</h4>
-      <PlayerInstallList players={downloadManagerInstalls(platform)} />
-    </Sheet>
-  );
-}
 export function Overlay({ layer, close }: { layer: Layer; close: () => void }) {
   if (layer.type === "direct")
     return (
@@ -757,7 +715,6 @@ export function Overlay({ layer, close }: { layer: Layer; close: () => void }) {
         <Direct />
       </Sheet>
     );
-  if (layer.type === "install") return <Install close={close} />;
   if (layer.type === "poster")
     return (
       <Sheet title={nameOf(layer.film)} close={close} viewer>

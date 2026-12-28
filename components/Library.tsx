@@ -11,8 +11,8 @@ import {
   Heart,
   History,
   Paintbrush,
-  PlusSquare,
   Settings2,
+  Smartphone,
   TrafficCone,
   Trash2,
   X,
@@ -240,7 +240,7 @@ export function Records({ downloads = false }: { downloads?: boolean }) {
   );
 }
 export function Settings() {
-  const { prefs, setPrefs, open, go } = useShell();
+  const { prefs, setPrefs, open, go, openInstall } = useShell();
   const [askCache, setAskCache] = useState(false);
   const [askPlayers, setAskPlayers] = useState(false);
   const [askManagers, setAskManagers] = useState(false);
@@ -284,9 +284,9 @@ export function Settings() {
       </div>
       <h2>{device}</h2>
       <div className="group">
-        <button onClick={() => open({ type: "install" })}>
-          <PlusSquare />
-          افزودن به صفحهٔ اصلی
+        <button onClick={() => openInstall()}>
+          <Smartphone />
+          نصب OSHub Flix روی صفحهٔ اصلی (آموزش)
           <ChevronLeft />
         </button>
         <button onClick={() => setAskPlayers(true)}>
