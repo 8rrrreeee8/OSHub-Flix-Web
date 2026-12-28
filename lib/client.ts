@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { key, unique, type Film, type Page } from "./model";
 import { retryDelays, type Query } from "./request";
+import {
+  STORAGE_KEYS,
+  readStored,
+  storageOrNull,
+  writeStored,
+} from "./storage";
 export type State =
   "loading" | "retrying" | "ready" | "error" | "empty" | "invalid";
 export type Result = { data?: Page; state: State; retry: () => void };
@@ -152,59 +158,39 @@ export const initialPrefs: Prefs = {
   history: true,
 };
 const empty: Library = { saved: [], recent: [], downloads: [] };
-function openStore() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open("ccloud-ios", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("lists");
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-  });
-}
+// Standalone, per-device storage: favorites, history and download requests are
+// persisted in localStorage under the oshub_flix_* keys, with no server sync.
 export function useLibrary() {
-  const [data, set] = useState(empty);
+  const [data, set] = useState<Library>(empty);
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(false);
-  const storage = useRef<IDBDatabase | null>(null);
   useEffect(() => {
-    let stopped = false;
-    const fail = () => {
-      if (!stopped) {
-        setError(true);
-        setReady(true);
-      }
+    const store = storageOrNull();
+    if (!store) {
+      setError(true);
+      setReady(true);
+      return;
+    }
+    const list = <T,>(name: string): T[] => {
+      const value = readStored<unknown>(store, name, []);
+      return Array.isArray(value) ? (value as T[]) : [];
     };
-    openStore()
-      .then((db) => {
-        if (stopped) {
-          db.close();
-          return;
-        }
-        storage.current = db;
-        const req = db.transaction("lists").objectStore("lists").get("library");
-        req.onsuccess = () => {
-          if (!stopped) {
-            set(req.result || empty);
-            setReady(true);
-          }
-        };
-        req.onerror = fail;
-      })
-      .catch(fail);
-    return () => {
-      stopped = true;
-      storage.current?.close();
-      storage.current = null;
-    };
+    set({
+      saved: list<Film>(STORAGE_KEYS.favorites),
+      recent: list<Visit>(STORAGE_KEYS.history),
+      downloads: list<Visit>(STORAGE_KEYS.downloads),
+    });
+    setReady(true);
   }, []);
   useEffect(() => {
-    if (!ready || !storage.current || error) return;
-    try {
-      const tx = storage.current.transaction("lists", "readwrite");
-      tx.onabort = () => setError(true);
-      tx.objectStore("lists").put(data, "library");
-    } catch {
-      setError(true);
-    }
-  }, [data, ready, error]);
+    if (!ready) return;
+    const store = storageOrNull();
+    if (!store) return;
+    const ok =
+      writeStored(store, STORAGE_KEYS.favorites, data.saved) &&
+      writeStored(store, STORAGE_KEYS.history, data.recent) &&
+      writeStored(store, STORAGE_KEYS.downloads, data.downloads);
+    if (!ok) setError(true);
+  }, [data, ready]);
   return { data, set, ready, error };
 }

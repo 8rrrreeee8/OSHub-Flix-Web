@@ -15,7 +15,7 @@ const config = {
       headers.push({
         key: 'Content-Security-Policy',
         value:
-          "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self'; media-src 'none'; object-src 'none'; form-action 'self'; worker-src 'self'",
+          "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self'; media-src 'self' https: http: blob:; object-src 'none'; form-action 'self'; worker-src 'self'",
       })
     return [
       { source: '/:path*', headers },

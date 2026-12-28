@@ -63,7 +63,7 @@ export function Hero({
   return (
     <section
       className={"hero" + (detail ? " detailHero" : "")}
-      aria-label={detail ? "اطلاعات عنوان" : "پیشنهادهای سی‌کلاد"}
+      aria-label={detail ? "اطلاعات عنوان" : "پیشنهادهای OSHub Flix"}
       onTouchStart={(e) => {
         guard.current = false;
         const t = e.touches[0];
@@ -128,7 +128,7 @@ export function Hero({
       )}
       <div className="heroLabel">
         <Bolt />
-        {detail ? kind(f) : "پیشنهاد سی‌کلاد"}
+        {detail ? kind(f) : "پیشنهاد OSHub Flix"}
       </div>
       <div className="heroInfo">
         <div key={key(f)} className="intro" aria-live="polite">

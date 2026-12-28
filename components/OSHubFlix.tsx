@@ -35,6 +35,8 @@ import {
   useCatalog,
   type Prefs,
 } from "../lib/client";
+import { brand } from "../lib/brand";
+import { STORAGE_KEYS } from "../lib/storage";
 import {
   Store,
   Bolt,
@@ -82,12 +84,12 @@ function Bar({ film }: { film?: Film }) {
     >
       <button
         className="brand"
-        aria-label="سی‌کلاد، خانه"
+        aria-label="OSHub Flix، خانه"
         onClick={() => go("home")}
         dir="ltr"
       >
         <Bolt />
-        CCloud
+        {brand.name}
       </button>
       <nav className="topNav" aria-label="منوی اصلی">
         {top.map((t) => (
@@ -164,12 +166,12 @@ function SideNav() {
     <aside className="sideNav" aria-label="منوی اصلی">
       <button
         className="sideBrand"
-        aria-label="سی‌کلاد، خانه"
+        aria-label="OSHub Flix، خانه"
         onClick={() => go("home")}
         dir="ltr"
       >
         <Bolt />
-        CCloud
+        {brand.name}
       </button>
       <nav>
         {side.map(([t, Icon]) => (
@@ -223,91 +225,7 @@ function Body({ tab }: { tab: Tab }) {
     </main>
   );
 }
-function Login({ done }: { done: () => void }) {
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: code.trim() }),
-      });
-      if (!response.ok) throw Error("invalid");
-      done();
-    } catch {
-      setError("کد ورود اشتباه است یا مهلتش تمام شده. از ربات کد جدید بگیر.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <main className="loginPage">
-      <div className="loginBackdrop" aria-hidden="true">
-        {[2696, 2709, 14853, 23981, 25961].map((id) => (
-          <img key={id} src={"/images/" + id + "-wide.webp"} alt="" />
-        ))}
-      </div>
-      <section className="loginCard">
-        <div className="loginBrand" dir="ltr">
-          <Bolt />
-          <span>CCloud</span>
-        </div>
-        <h1>ورود به سی‌کلاد</h1>
-        <p className="loginText">
-          فیلم و سریال با زیرنویس فارسی، همه‌جا همراهت.
-          <br />
-          در ربات تلگرام «کد ورود» را بزن و کد را اینجا وارد کن؛ ورودت ۳۰ روز
-          روی همین دستگاه می‌ماند.
-        </p>
-        <a
-          className="loginBot"
-          href="https://t.me/CCloudTV_bot?start=shop_code"
-          target="_blank"
-          rel="noreferrer"
-        >
-          باز کردن ربات تلگرام و دریافت کد
-        </a>
-        <div className="loginDivider">
-          <span>کد را گرفتی؟</span>
-        </div>
-        <form onSubmit={submit}>
-          <input
-            id="login-code"
-            className="loginField"
-            dir="ltr"
-            autoComplete="one-time-code"
-            spellCheck={false}
-            autoCorrect="off"
-            autoCapitalize="none"
-            placeholder="••••••••••••••••••••"
-            aria-label="کد ورود ربات"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          {error && (
-            <p role="alert" className="loginError">
-              {error}
-            </p>
-          )}
-          <button
-            className="loginSubmit"
-            type="submit"
-            disabled={busy || code.trim().length < 20}
-          >
-            {busy ? "در حال بررسی…" : "ورود و شروع تماشا"}
-          </button>
-        </form>
-        <p className="loginHint">کد یک‌بارمصرف است و ۱۰ دقیقه اعتبار دارد.</p>
-      </section>
-    </main>
-  );
-}
-export default function CCloud() {
+export default function OSHubFlix() {
   const [page, show] = useState<Screen>(root);
   const { tab, detail, layer } = page;
   const [revision, setRevision] = useState(0);
@@ -335,76 +253,6 @@ export default function CCloud() {
       }));
     resolveSave(null);
   }, [pendingSave, resolved.data, resolved.state, setData]);
-  const [auth, setAuth] = useState<"checking" | "in" | "out">("checking");
-  useEffect(() => {
-    fetch("/api/auth", { cache: "no-store" })
-      .then((r) => setAuth(r.ok ? "in" : "out"))
-      .catch(() => setAuth("out"));
-  }, []);
-
-  const favPending = useRef(0);
-  useEffect(() => {
-    if (auth !== "in" || !ready) return;
-    // The bot API is the single source of truth: favorites and history on the
-    // site are replaced by the bot's lists, so deletions made in the bot (or
-    // on another device) disappear here too, and nothing local-only lingers.
-    let alive = true;
-    const sync = async () => {
-      try {
-        const [history, favorites] = await Promise.all([
-          fetch("/api/history", { cache: "no-store" }).then((r) =>
-            r.ok ? r.json() : null,
-          ),
-          fetch("/api/favorites", { cache: "no-store" }).then((r) =>
-            r.ok ? r.json() : null,
-          ),
-        ]);
-        if (!alive || (!history && !favorites)) return;
-        setData((old) => {
-          let recent = old.recent;
-          if (history?.films) {
-            const local = new Map(old.recent.map((v) => [key(v.film), v]));
-            recent = history.films
-              .map((b: { at: number; film: Film }) => {
-                const mine = local.get(key(b.film));
-                return mine && mine.at >= b.at
-                  ? mine
-                  : {
-                      id: "bot:" + key(b.film),
-                      film: b.film,
-                      label: "از ربات تلگرام",
-                      at: b.at,
-                      season: -1,
-                      episode: -1,
-                    };
-              })
-              .sort((a: { at: number }, b: { at: number }) => b.at - a.at)
-              .slice(0, 80);
-          }
-          const saved =
-            favorites?.films && Date.now() - favPending.current > 4000
-              ? favorites.films
-              : old.saved;
-          return { ...old, recent, saved };
-        });
-      } catch {
-        /* offline: keep the local copy until the next sync */
-      }
-    };
-    sync();
-    const timer = setInterval(sync, 60000);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") sync();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("focus", sync);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("focus", sync);
-    };
-  }, [auth, ready, setData]);
   const [prefs, setPrefs] = useState<Prefs>(initialPrefs);
   const [mounted, setMounted] = useState(false);
   const [toast, setToast] = useState("");
@@ -436,7 +284,7 @@ export default function CCloud() {
       page: p,
       scroll: p.layer ? window.scrollY : 0,
     });
-    history.pushState({ ...history.state, ccloud: ++at.current }, "");
+    history.pushState({ ...history.state, oshub: ++at.current }, "");
     show(p);
     if (!p.layer) window.scrollTo(0, 0);
   };
@@ -456,7 +304,9 @@ export default function CCloud() {
   useEffect(() => {
     setMounted(true);
     try {
-      const p = JSON.parse(localStorage.getItem("ccloud.prefs") || "null");
+      const p = JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.prefs) || "null",
+      );
       if (p && ["light", "dark", "system"].includes(p.theme))
         setPrefs({ ...initialPrefs, ...p });
     } catch {}
@@ -466,7 +316,7 @@ export default function CCloud() {
         .catch(() => {});
     const old = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    history.replaceState({ ...history.state, ccloud: 0 }, "");
+    history.replaceState({ ...history.state, oshub: 0 }, "");
     window.scrollTo(0, 0);
     requestAnimationFrame(() => {
       window.scrollTo(0, 0);
@@ -475,7 +325,7 @@ export default function CCloud() {
       });
     });
     const pop = (e: PopStateEvent) => {
-      const n = e.state?.ccloud ?? 0;
+      const n = e.state?.oshub ?? 0;
       const item = stack.current[n];
       if (!item) return;
       stack.current[at.current].scroll = window.scrollY;
@@ -503,7 +353,7 @@ export default function CCloud() {
   useEffect(() => {
     if (!mounted) return;
     try {
-      localStorage.setItem("ccloud.prefs", JSON.stringify(prefs));
+      localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(prefs));
     } catch {}
     const scheme = matchMedia("(prefers-color-scheme: light)");
     const apply = () => {
@@ -545,7 +395,6 @@ export default function CCloud() {
       return;
     }
     const remove = liked(film);
-    favPending.current = Date.now();
     if (!remove && isMovie(film) && !film.sources.length) resolveSave(film);
     setData((old) => ({
       ...old,
@@ -553,37 +402,6 @@ export default function CCloud() {
         ? old.saved.filter((f) => key(f) !== key(film))
         : [film, ...old.saved],
     }));
-    fetch("/api/favorites", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        film: film.botKey || (film.type === "movie" ? "m" : "s") + film.id,
-        add: !remove,
-        title: film.title,
-      }),
-    })
-      .then((r) => r.json())
-      .then(async (d) => {
-        if (d?.full) {
-          setData((old) => ({
-            ...old,
-            saved: old.saved.filter((f) => key(f) !== key(film)),
-          }));
-          say("ظرفیت علاقه‌مندی‌های ربات پر است؛ در ربات ظرفیت را افزایش بده.");
-          favPending.current = 0;
-          return;
-        }
-        // Confirm against the bot right away so the favorites page and the
-        // bot always show the same list.
-        const fresh = await fetch("/api/favorites", { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null);
-        if (fresh?.films) setData((old) => ({ ...old, saved: fresh.films }));
-        favPending.current = 0;
-      })
-      .catch(() => {
-        favPending.current = 0;
-      });
     say(remove ? "از فهرست من حذف شد" : "به فهرست من اضافه شد");
   }
   async function copy(value: string) {
@@ -658,17 +476,6 @@ export default function CCloud() {
       onOk={() => setCopyFail("")}
     />
   ) : null;
-  if (auth === "checking")
-    return (
-      <main
-        className="innerPage"
-        style={{ textAlign: "center", paddingTop: 96 }}
-      >
-        <Bolt />
-        <p className="muted">در حال بررسی ورود…</p>
-      </main>
-    );
-  if (auth === "out") return <Login done={() => setAuth("in")} />;
   return (
     <Store.Provider value={shell}>
       {copyDialog}

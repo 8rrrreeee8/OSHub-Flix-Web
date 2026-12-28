@@ -107,14 +107,25 @@ export function Bolt() {
       aria-hidden="true"
       width="32"
       height="38"
-      viewBox="17 8 62 81"
+      viewBox="0 0 64 76"
       className="bolt"
     >
-      <path
-        fill="#fa1031"
-        d="M45 15C50 8 58 11 58 19V41H68C75 41 76 48 72 53L50 82C45 89 37 86 37 78V56H27C20 56 19 49 23 44Z"
+      <defs>
+        <linearGradient id="oshub-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F0D06B" />
+          <stop offset="0.55" stopColor="#D4AF37" />
+          <stop offset="1" stopColor="#A88928" />
+        </linearGradient>
+      </defs>
+      <circle
+        cx="32"
+        cy="38"
+        r="26"
+        fill="none"
+        stroke="url(#oshub-gold)"
+        strokeWidth="5"
       />
-      <path fill="#ae001c" d="M37 56L58 41L48 56Z" />
+      <path fill="url(#oshub-gold)" d="M26 24.5 L44.5 38 L26 51.5 Z" />
     </svg>
   );
 }

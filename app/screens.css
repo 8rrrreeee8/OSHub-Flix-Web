@@ -94,9 +94,9 @@
   border-radius: 24px;
 }
 .chip.active {
-  background: #ff34521a;
+  background: #D4AF371a;
   color: var(--accent);
-  border-color: #ff34523d;
+  border-color: #D4AF373d;
 }
 .danger,
 .error {
@@ -336,7 +336,7 @@ select option {
   left: 50%;
   transform: translateX(-50%);
   border: 1px solid #fff2;
-  background: #27272ef7;
+  background: #141414f7;
   color: #fff;
   box-shadow: 0 5px 25px #0002;
   border-radius: 17px;
@@ -350,7 +350,7 @@ select option {
   pointer-events: none;
 }
 .toast svg {
-  color: #ff4561;
+  color: #E6C45A;
 }
 .storageError {
   top: var(--head);
@@ -431,8 +431,8 @@ select option {
   border: 1px solid transparent;
 }
 .srcRow.best {
-  background: #f3153614;
-  border-color: #f3153650;
+  background: #D4AF3714;
+  border-color: #D4AF3750;
 }
 .srcTitle {
   gap: 12px;
@@ -468,7 +468,7 @@ select option {
 }
 .best .playIcon {
   background: var(--red);
-  color: white;
+  color: #0a0a0a;
 }
 .srcRow .quiet {
   background: transparent;
@@ -507,7 +507,7 @@ select option {
 .epThumb > span {
   position: absolute;
   color: white;
-  background: #09090b99;
+  background: #00000099;
   width: 32px;
   height: 32px;
 }
@@ -617,13 +617,13 @@ dialog::backdrop {
   max-height: none;
   width: 100%;
   height: 100%;
-  background: #030305;
+  background: #000000;
   color: #fff;
 }
 .viewer .sheetContent {
   max-height: 100%;
   height: 100%;
-  background: #030305;
+  background: #000000;
 }
 .viewer .sheetTop {
   position: absolute;
@@ -783,7 +783,7 @@ dialog::backdrop {
     object-position: 77% center;
   }
   .bottomNav {
-    background: rgba(17, 17, 21, 0.986);
+    background: rgba(0, 0, 0, 0.986);
   }
   :root[data-theme="light"] .bottomNav {
     background: rgba(255, 255, 255, 0.986);
@@ -968,7 +968,7 @@ dialog::backdrop {
   place-items: center;
   padding: 24px 16px calc(24px + var(--sb, 0px));
   overflow: hidden;
-  background: #050507;
+  background: #000000;
 }
 .loginBackdrop {
   position: absolute;
@@ -994,14 +994,14 @@ dialog::backdrop {
   background:
     radial-gradient(
       60% 45% at 50% 30%,
-      rgba(250, 16, 49, 0.28),
+      rgba(212, 175, 55, 0.28),
       transparent 70%
     ),
     linear-gradient(
       180deg,
-      rgba(5, 5, 7, 0.55),
-      rgba(5, 5, 7, 0.88) 70%,
-      #050507
+      rgba(0, 0, 0, 0.55),
+      rgba(0, 0, 0, 0.88) 70%,
+      #000000
     );
 }
 .loginCard {
@@ -1010,12 +1010,12 @@ dialog::backdrop {
   width: min(430px, 100%);
   padding: 34px 28px 26px;
   border-radius: 26px;
-  background: rgba(16, 16, 22, 0.72);
+  background: rgba(10, 10, 10, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(250, 16, 49, 0.08),
-    0 18px 60px rgba(250, 16, 49, 0.18);
+    0 0 0 1px rgba(212, 175, 55, 0.08),
+    0 18px 60px rgba(212, 175, 55, 0.18);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   text-align: center;
@@ -1040,7 +1040,7 @@ dialog::backdrop {
 .loginBrand .bolt {
   width: 30px;
   height: 36px;
-  filter: drop-shadow(0 6px 18px rgba(250, 16, 49, 0.65));
+  filter: drop-shadow(0 6px 18px rgba(212, 175, 55, 0.65));
 }
 .loginCard h1 {
   margin: 14px 0 8px;
@@ -1057,7 +1057,7 @@ dialog::backdrop {
   display: block;
   padding: 14px 18px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #2aabee, #229ed9);
+  background: linear-gradient(135deg, #D4AF37, #A88928);
   color: #fff;
   font-weight: 700;
   text-decoration: none;
@@ -1105,12 +1105,12 @@ dialog::backdrop {
     box-shadow 0.15s ease;
 }
 .loginField:focus {
-  border-color: rgba(250, 16, 49, 0.75);
-  box-shadow: 0 0 0 4px rgba(250, 16, 49, 0.18);
+  border-color: rgba(212, 175, 55, 0.75);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18);
 }
 .loginError {
   margin: 12px 0 0;
-  color: #ff5c73;
+  color: #E6C45A;
   font-size: 13.5px;
 }
 .loginSubmit {
@@ -1119,12 +1119,12 @@ dialog::backdrop {
   padding: 15px 18px;
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(135deg, #fa1031, #c40e2a);
+  background: linear-gradient(135deg, #D4AF37, #A88928);
   color: #fff;
   font-size: 16px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 14px 36px rgba(250, 16, 49, 0.4);
+  box-shadow: 0 14px 36px rgba(212, 175, 55, 0.4);
   transition:
     transform 0.15s ease,
     opacity 0.15s ease,
@@ -1155,7 +1155,7 @@ dialog::backdrop {
   background:
     radial-gradient(
       120% 160% at 100% 0%,
-      rgba(250, 16, 49, 0.22),
+      rgba(212, 175, 55, 0.22),
       transparent 55%
     ),
     linear-gradient(
@@ -1176,9 +1176,9 @@ dialog::backdrop {
   font-size: 24px;
   font-weight: 800;
   color: #fff;
-  background: linear-gradient(135deg, #fa1031, #7a0a1f);
+  background: linear-gradient(135deg, #D4AF37, #5c4a14);
   box-shadow:
-    0 10px 26px rgba(250, 16, 49, 0.45),
+    0 10px 26px rgba(212, 175, 55, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .profileInfo {
@@ -1205,16 +1205,16 @@ dialog::backdrop {
 }
 .profileSub.active {
   opacity: 1;
-  color: #ffb3bf;
+  color: #F0D98A;
   font-weight: 600;
 }
 .profileLogout {
   flex-shrink: 0;
   padding: 9px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(250, 16, 49, 0.45);
-  background: rgba(250, 16, 49, 0.12);
-  color: #ff5c73;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
+  color: #E6C45A;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -1223,7 +1223,7 @@ dialog::backdrop {
 }
 .profileLogout:active {
   transform: scale(0.96);
-  background: rgba(250, 16, 49, 0.22);
+  background: rgba(212, 175, 55, 0.22);
 }
 .confirmBackdrop {
   position: fixed;
@@ -1247,11 +1247,11 @@ dialog::backdrop {
   padding: 30px 26px 24px;
   border-radius: 26px;
   text-align: center;
-  background: rgba(20, 20, 27, 0.92);
+  background: rgba(12, 12, 12, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.6),
-    0 18px 60px rgba(250, 16, 49, 0.16);
+    0 18px 60px rgba(212, 175, 55, 0.16);
   color: #f5f5f7;
   animation: loginIn 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
 }
@@ -1293,9 +1293,9 @@ dialog::backdrop {
 }
 .confirmLeave {
   border: 0;
-  background: linear-gradient(135deg, #fa1031, #c40e2a);
+  background: linear-gradient(135deg, #D4AF37, #A88928);
   color: #fff;
-  box-shadow: 0 12px 30px rgba(250, 16, 49, 0.38);
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.38);
 }
 .confirmStay:active:not(:disabled),
 .confirmLeave:active:not(:disabled) {
@@ -1311,12 +1311,12 @@ dialog::backdrop {
   padding: 15px 18px;
   border-radius: 18px;
   text-align: center;
-  background: linear-gradient(135deg, #fa1031, #c40e2a);
+  background: linear-gradient(135deg, #D4AF37, #A88928);
   color: #fff;
   font-size: 16px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 14px 36px rgba(250, 16, 49, 0.35);
+  box-shadow: 0 14px 36px rgba(212, 175, 55, 0.35);
   transition: transform 0.15s ease;
 }
 .buyButton:active {
@@ -1339,7 +1339,7 @@ dialog::backdrop {
   margin-bottom: 6px;
 }
 .profileBar b {
-  color: #ffb3bf;
+  color: #F0D98A;
 }
 .barTrack {
   height: 8px;
@@ -1351,8 +1351,8 @@ dialog::backdrop {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #fa1031, #ff5c73);
-  box-shadow: 0 0 12px rgba(250, 16, 49, 0.55);
+  background: linear-gradient(90deg, #D4AF37, #E6C45A);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
   transition: width 0.5s ease;
 }
 .playerChips {
@@ -1376,13 +1376,13 @@ dialog::backdrop {
 }
 .playerChips a:active {
   transform: scale(0.96);
-  background: rgba(250, 16, 49, 0.18);
+  background: rgba(212, 175, 55, 0.18);
 }
 .srcPick .playerChips {
   margin: 8px 4px 12px;
 }
 .srcPick.picked .srcRow {
-  border-color: rgba(250, 16, 49, 0.55);
+  border-color: rgba(212, 175, 55, 0.55);
 }
 .playerInstallList {
   display: grid;
@@ -1432,8 +1432,8 @@ dialog::backdrop {
   margin-top: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(250, 16, 49, 0.4);
-  background: rgba(250, 16, 49, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.1);
   color: inherit;
   text-decoration: none;
 }
@@ -1464,8 +1464,8 @@ dialog::backdrop {
 .playerChips button {
   padding: 9px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(250, 16, 49, 0.55);
-  background: rgba(250, 16, 49, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.16);
   color: inherit;
   font: inherit;
   font-size: 13.5px;
@@ -1507,7 +1507,7 @@ dialog::backdrop {
     flex-direction: column;
     gap: 18px;
     padding: 26px 16px;
-    background: rgba(13, 13, 17, 0.92);
+    background: rgba(0, 0, 0, 0.92);
     -webkit-backdrop-filter: saturate(160%) blur(24px);
     backdrop-filter: saturate(160%) blur(24px);
     border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
@@ -1519,7 +1519,7 @@ dialog::backdrop {
     padding: 4px 10px 14px;
     background: none;
     border: 0;
-    color: inherit;
+    color: var(--gold);
     font: inherit;
     font-size: 25px;
     font-weight: 800;
@@ -1552,16 +1552,16 @@ dialog::backdrop {
   .sideNav nav button:focus-visible {
     background: rgba(255, 255, 255, 0.07);
     opacity: 1;
-    outline: 2px solid rgba(250, 16, 49, 0.65);
+    outline: 2px solid rgba(212, 175, 55, 0.65);
     outline-offset: -2px;
   }
   .sideNav nav button.active {
     background: linear-gradient(
       90deg,
-      rgba(250, 16, 49, 0.28),
-      rgba(250, 16, 49, 0.08)
+      rgba(212, 175, 55, 0.28),
+      rgba(212, 175, 55, 0.08)
     );
-    color: #ff8fa0;
+    color: #F0D98A;
     opacity: 1;
   }
   .screen {
@@ -1590,15 +1590,15 @@ dialog::backdrop {
   background:
     radial-gradient(
       circle at 30% 20%,
-      rgba(250, 16, 49, 0.35),
+      rgba(212, 175, 55, 0.35),
       transparent 45%
     ),
     radial-gradient(
       circle at 75% 80%,
-      rgba(250, 16, 49, 0.18),
+      rgba(212, 175, 55, 0.18),
       transparent 50%
     ),
-    linear-gradient(160deg, #17171d, #09090c 70%);
+    linear-gradient(160deg, #0d0d0d, #000000 70%);
   filter: blur(2px);
 }
 .notFoundCard {
@@ -1607,7 +1607,7 @@ dialog::backdrop {
   padding: clamp(28px, 6vw, 48px);
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 24, 0.72);
+  background: rgba(12, 12, 12, 0.72);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
@@ -1615,14 +1615,14 @@ dialog::backdrop {
 }
 .notFoundBolt {
   font-size: clamp(44px, 10vw, 64px);
-  filter: drop-shadow(0 0 22px rgba(250, 16, 49, 0.8));
+  filter: drop-shadow(0 0 22px rgba(212, 175, 55, 0.8));
 }
 .notFoundCode {
   margin: 6px 0 0;
   font-size: clamp(64px, 16vw, 104px);
   font-weight: 900;
   line-height: 1;
-  background: linear-gradient(180deg, #ff5c73, #fa1031);
+  background: linear-gradient(180deg, #E6C45A, #D4AF37);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1653,9 +1653,9 @@ dialog::backdrop {
   transform: scale(0.96);
 }
 .notFoundHome {
-  background: linear-gradient(135deg, #fa1031, #c40d27);
+  background: linear-gradient(135deg, #D4AF37, #A88928);
   color: #fff;
-  box-shadow: 0 12px 32px rgba(250, 16, 49, 0.4);
+  box-shadow: 0 12px 32px rgba(212, 175, 55, 0.4);
 }
 .notFoundSearch {
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1698,10 +1698,10 @@ dialog::backdrop {
   background:
     radial-gradient(
       circle at 50% 42%,
-      rgba(250, 16, 49, 0.28),
+      rgba(212, 175, 55, 0.28),
       transparent 52%
     ),
-    linear-gradient(180deg, rgba(5, 5, 8, 0.55), rgba(5, 5, 8, 0.88) 78%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.88) 78%);
 }
 .notFoundCard {
   animation: notFoundFloat 5s ease-in-out infinite;
@@ -1717,7 +1717,7 @@ dialog::backdrop {
 }
 .notFoundCode {
   position: relative;
-  text-shadow: 0 0 44px rgba(250, 16, 49, 0.55);
+  text-shadow: 0 0 44px rgba(212, 175, 55, 0.55);
 }
 .notFoundCode::before,
 .notFoundCode::after {
@@ -1730,13 +1730,13 @@ dialog::backdrop {
   pointer-events: none;
 }
 .notFoundCode::before {
-  color: #22d3ee;
+  color: #E5C158;
   transform: translate(3px, 0);
   clip-path: inset(12% 0 46% 0);
   animation: notFoundGlitch 2.8s steps(2, end) infinite;
 }
 .notFoundCode::after {
-  color: #fa1031;
+  color: #D4AF37;
   transform: translate(-3px, 0);
   clip-path: inset(56% 0 8% 0);
   animation: notFoundGlitch 2.2s steps(2, end) infinite reverse;
@@ -1795,24 +1795,24 @@ dialog::backdrop {
   margin: 4px 0 12px;
   padding: 10px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(250, 16, 49, 0.45);
-  background: rgba(250, 16, 49, 0.12);
-  color: #ffb3bf;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
+  color: #F0D98A;
   font-weight: 700;
   font-size: 14px;
   text-align: center;
 }
 :root[data-theme="light"] .profileSub.active,
 :root[data-theme="light"] .profileBar b {
-  color: #c40d27;
+  color: #A88928;
 }
 :root[data-theme="light"] .profileLogout {
-  color: #c40d27;
-  background: rgba(250, 16, 49, 0.08);
+  color: #A88928;
+  background: rgba(212, 175, 55, 0.08);
 }
 :root[data-theme="light"] .iranWarn {
-  color: #b30d24;
-  background: rgba(250, 16, 49, 0.08);
+  color: #8a6d1f;
+  background: rgba(212, 175, 55, 0.08);
 }
 :root[data-theme="light"] .barTrack {
   background: rgba(0, 0, 0, 0.08);
@@ -1827,7 +1827,7 @@ dialog::backdrop {
 :root[data-theme="light"] .playerInstallList button {
   border-color: rgba(0, 0, 0, 0.1);
   background: #fff;
-  color: #17171d;
+  color: #0d0d0d;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 :root[data-theme="light"] .playerHelp {

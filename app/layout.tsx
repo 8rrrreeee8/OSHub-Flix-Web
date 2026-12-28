@@ -3,23 +3,31 @@ import "./style.css";
 import "./screens.css";
 
 export const metadata: Metadata = {
-  title: "CCloud",
-  description: "فیلم‌ها و سریال‌های محبوبت را پیدا کن و با VLC ببین.",
-  applicationName: "CCloud",
+  title: "OSHub Flix",
+  description:
+    "OSHub Flix — فیلم‌ها و سریال‌های محبوبت را پیدا کن و با VLC یا مرورگر تماشا کن.",
+  applicationName: "OSHub Flix",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "CCloud",
+    title: "OSHub Flix",
     statusBarStyle: "black-translucent",
   },
-  icons: { apple: "/icon-180.png", icon: "/icon-192.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
   formatDetection: { telephone: false },
 };
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#D4AF37",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

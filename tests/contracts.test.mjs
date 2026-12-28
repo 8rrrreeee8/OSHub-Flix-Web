@@ -219,6 +219,45 @@ test("Same catalog paths, page order, retry policy and input limits", () => {
   assert.deepEqual(retryDelays, [1000, 2000, 4000, 8000]);
 });
 import { thumbnail, thumbnailResponse } from "../lib/art.ts";
+import {
+  STORAGE_KEYS,
+  readStored,
+  removeStored,
+  writeStored,
+} from "../lib/storage.ts";
+import { brand } from "../lib/brand.ts";
+test("OSHub Flix standalone contract: popular query maps to a real catalog request", () => {
+  assert.equal(brand.name, "OSHub Flix");
+  const q = readQuery(new URLSearchParams("view=popular&page=2"));
+  assert.deepEqual(q, { view: "popular", order: "created", page: 2, id: 0, q: "" });
+  assert.equal(pathFor(q, "k"), "popular/k/");
+  assert.equal(
+    pathFor({ view: "movies", id: 0, order: "imdb", page: 2 }, "k"),
+    "movie/by/filtres/0/imdb/2/k/",
+  );
+});
+test("Device storage helpers round-trip oshub_flix_* keys and tolerate broken data", () => {
+  assert.equal(STORAGE_KEYS.favorites, "oshub_flix_favorites");
+  assert.equal(STORAGE_KEYS.history, "oshub_flix_history");
+  const bag = new Map();
+  const store = {
+    getItem: (k) => (bag.has(k) ? bag.get(k) : null),
+    setItem: (k, v) => bag.set(k, String(v)),
+    removeItem: (k) => bag.delete(k),
+  };
+  assert.deepEqual(readStored(store, STORAGE_KEYS.favorites, []), []);
+  assert.ok(writeStored(store, STORAGE_KEYS.favorites, [{ id: 1 }]));
+  assert.deepEqual(readStored(store, STORAGE_KEYS.favorites, []), [{ id: 1 }]);
+  assert.equal(bag.get(STORAGE_KEYS.favorites), JSON.stringify([{ id: 1 }]));
+  store.setItem(STORAGE_KEYS.history, "{not json");
+  assert.deepEqual(readStored(store, STORAGE_KEYS.history, ["fallback"]), [
+    "fallback",
+  ]);
+  assert.ok(removeStored(store, STORAGE_KEYS.favorites));
+  assert.equal(store.getItem(STORAGE_KEYS.favorites), null);
+  assert.equal(readStored(null, STORAGE_KEYS.favorites, "none"), "none");
+  assert.equal(writeStored(null, STORAGE_KEYS.favorites, []), false);
+});
 test("Restricted thumbnails never accept redirects, video files or arbitrary origins", async () => {
   const good =
     "https://server-hi-speed-iran.info/uploads/cache/poster_thumb/uploads/jpg/" +

@@ -119,7 +119,7 @@ function Choices({
   selection?: Selection;
   label?: string;
 }) {
-  const { prefs, record, say } = useShell();
+  const { prefs, record } = useShell();
   const platform = usePlatform();
   const normal = sources.filter((x) => !trailer(x));
   const teasers = sources.filter(trailer);
@@ -127,6 +127,7 @@ function Choices({
   const [picked, setPicked] = useState("");
   const [downloading, setDownloading] = useState<Source | null>(null);
   const [playing, setPlaying] = useState("");
+  const [videoError, setVideoError] = useState(false);
   const [need, setNeed] = useState<{
     name: string;
     url: string;
@@ -160,25 +161,7 @@ function Choices({
   ) => {
     if (!selection || trailer(s)) return;
     e.preventDefault();
-    const film =
-      selection.film.botKey ||
-      (selection.film.type === "movie" ? "m" : "s") + selection.film.id;
-    try {
-      const response = await fetch("/api/record", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ film }),
-      });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data && !data.allowed) {
-        say(
-          "سهمیهٔ رایگان امروز تمام شد. برای ادامه اشتراک بگیر یا تا فردا صبر کن.",
-        );
-        return;
-      }
-    } catch {
-      /* If the bot is unreachable, do not block playback. */
-    }
+    // Playback history and downloads are stored locally on this device.
     record(action, selection, label || "", s);
     if (stay) return true;
     if (newTab) window.open(href, "_blank", "noopener,noreferrer");
@@ -228,15 +211,27 @@ function Choices({
             {platform === "tv" && (
               <button
                 onClick={async (e) => {
+                  setVideoError(false);
                   if (await open(e, "stream", s, s.url, false, true))
                     setPlaying(s.url);
                 }}
               >
-                ▶ پخش با پلیر تلویزیون
+                ▶ پخش در مرورگر تلویزیون
               </button>
             )}
             {platform !== "tv" && (
               <>
+                {direct(s) && (
+                  <button
+                    onClick={async (e) => {
+                      setVideoError(false);
+                      if (await open(e, "stream", s, s.url, false, true))
+                        setPlaying(s.url);
+                    }}
+                  >
+                    ▶ پخش در مرورگر
+                  </button>
+                )}
                 <a
                   href={vlcURL(s.url, "stream", platform)}
                   onClick={(e) => {
@@ -323,7 +318,20 @@ function Choices({
           onClick={() => setPlaying("")}
         >
           <div className="videoCard" onClick={(e) => e.stopPropagation()}>
-            <video src={playing} controls autoPlay playsInline />
+            <video
+              key={playing}
+              src={playing}
+              controls
+              autoPlay
+              playsInline
+              onError={() => setVideoError(true)}
+            />
+            {videoError && (
+              <p className="muted">
+                پخش این فایل در مرورگر ممکن نیست؛ از VLC یا پلیر دیگری استفاده
+                کن.
+              </p>
+            )}
             <button className="confirmStay" onClick={() => setPlaying("")}>
               بستن
             </button>
@@ -506,12 +514,12 @@ function Install({ close }: { close: () => void }) {
         ? [
             "این صفحه را در کروم باز کن.",
             "منوی سه‌نقطه را بزن و «افزودن به صفحهٔ اصلی» یا «نصب برنامه» را انتخاب کن.",
-            "«نصب» را بزن تا سی‌کلاد مثل یک برنامه روی صفحهٔ اصلی بیاید.",
+            "«نصب» را بزن تا OSHub Flix مثل یک برنامه روی صفحهٔ اصلی بیاید.",
           ]
         : [
             "این صفحه را در کروم یا اج باز کن.",
-            "در نوار آدرس روی آیکن نصب بزن، یا از منوی مرورگر «نصب سی‌کلاد» را انتخاب کن.",
-            "«نصب» را بزن تا سی‌کلاد مثل یک برنامهٔ دسکتاپ باز شود.",
+            "در نوار آدرس روی آیکن نصب بزن، یا از منوی مرورگر «نصب OSHub Flix» را انتخاب کن.",
+            "«نصب» را بزن تا OSHub Flix مثل یک برنامهٔ دسکتاپ باز شود.",
           ];
   const title =
     platform === "ios"

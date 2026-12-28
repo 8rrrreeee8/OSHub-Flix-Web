@@ -1,7 +1,7 @@
 // Cache only same-origin presentation assets. Never store API responses or third-party media.
-const prefix = 'ccloud-shell-'
-const version = prefix + '2.2.9-4'
-const local = /^\/(?:_next\/static\/|fonts\/|images\/|icon-\d+\.png$|manifest\.webmanifest$)/
+const prefix = 'oshub-flix-'
+const version = prefix + '3.0.0'
+const local = /^\/(?:_next\/static\/|fonts\/|images\/|icon-\d+\.png$|favicon\.ico$|manifest\.webmanifest$)/
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -11,6 +11,7 @@ self.addEventListener('install', (event) => {
       const html = await page.clone().text()
       const assets = new Set([
         '/manifest.webmanifest',
+        '/favicon.ico',
         '/icon-180.png',
         '/icon-192.png',
         '/icon-512.png',
@@ -48,6 +49,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request,
     u = new URL(req.url)
   if (req.method !== 'GET' || u.origin !== self.location.origin) return
+  // API routes and the service worker itself are always live network requests.
+  if (u.pathname.startsWith('/api/') || u.pathname === '/sw.js') return
   if (req.mode === 'navigate' && u.pathname === '/') {
     event.respondWith(
       (async () => {

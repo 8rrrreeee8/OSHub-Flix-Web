@@ -44,69 +44,15 @@ async function boundedJSON(response: Response) {
   }
   return JSON.parse(text + decoder.decode());
 }
-type BotFilm = {
-  id: number;
-  serie: boolean;
-  title: string;
-  name: string;
-  story: string;
-  description?: string;
-  director: string;
-  cast: string;
-  countries: string;
-  genres: string[];
-  duration: string;
-  score: number;
-  year: number;
-  cover: string;
-  image: string;
-  links: { url: string; label: string; trailer?: boolean }[];
-};
-// The bot's most-downloaded list, served by the bot itself on loopback.
-async function loadPopular(page: number): Promise<Page> {
-  const response = await fetch(
-    "http://127.0.0.1:48081/internal/popular?page=" + page,
-    {
-      cache: "no-store",
-      signal: AbortSignal.timeout(10500),
-    },
-  );
-  if (!response.ok) throw Error("popular unavailable");
-  const data = (await response.json()) as { films: BotFilm[]; more: boolean };
-  return {
-    films: data.films.map((f) => ({
-      id: f.id,
-      type: f.serie ? ("serie" as const) : ("movie" as const),
-      title: f.title,
-      description: f.description || "",
-      duration: f.duration || "",
-      year: f.year || 0,
-      imdb: f.score || 0,
-      rating: 0,
-      image: f.image || "",
-      cover: f.cover || "",
-      genres: (f.genres || []).map((title, i) => ({
-        id: i + 1,
-        title,
-        image: "",
-      })),
-      country: f.countries ? [{ id: 1, title: f.countries, image: "" }] : [],
-      sources: (f.links || [])
-        .filter((l) => !l.trailer)
-        .map((l, i) => ({
-          id: i + 1,
-          quality: l.label || "",
-          type: "",
-          url: l.url,
-        })),
-    })),
-    tags: [],
-    seasons: [],
-    more: !!data.more,
-  };
+// OSHub Flix is standalone: there is no Telegram bot. The former bot-only
+// "popular" shelf now maps onto a real upstream catalog query (top-rated
+// movies, ordered by IMDb score) so the home hero and search page keep working.
+function catalogQuery(q: Query): Query {
+  if (q.view !== "popular") return q;
+  return { view: "movies", id: 0, order: "imdb", page: q.page || 0 };
 }
 async function load(q: Query) {
-  if (q.view === "popular") return loadPopular(q.page || 0);
+  const target = catalogQuery(q);
   for (const root of roots) {
     try {
       const url = new URL(root);
@@ -118,7 +64,7 @@ async function load(q: Query) {
         url.protocol !== "https:"
       )
         continue;
-      const response = await fetch(root + "/" + pathFor(q, client), {
+      const response = await fetch(root + "/" + pathFor(target, client), {
         redirect: "error",
         cache: "no-store",
         signal: AbortSignal.timeout(10500),
@@ -127,7 +73,7 @@ async function load(q: Query) {
           "User-Agent": "CCloud-iOS/2.2.9",
         },
       });
-      return parsePage(q.view, await boundedJSON(response));
+      return parsePage(target.view, await boundedJSON(response));
     } catch {
       /* Only try the next configured catalog. Never forward a custom key to a mirror. */
     }
@@ -150,32 +96,7 @@ const headers = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
-const sessions = new Map<string, number>();
-async function loggedIn(req: Request) {
-  const match = (req.headers.get("cookie") || "").match(
-    /(?:^|;\s*)__Host-ccpwa=([0-9a-f]{64})/,
-  );
-  if (!match) return false;
-  const sid = match[1];
-  if ((sessions.get(sid) || 0) > Date.now()) return true;
-  try {
-    const response = await fetch(
-      "http://127.0.0.1:48081/internal/session?sid=" + sid,
-      {
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      },
-    );
-    if (!response.ok) return false;
-    sessions.set(sid, Date.now() + 60000);
-    return true;
-  } catch {
-    return false;
-  }
-}
 export async function GET(req: Request) {
-  if (!(await loggedIn(req)))
-    return Response.json({ error: "login" }, { status: 401, headers });
   const params = new URL(req.url).searchParams;
   const query = readQuery(params);
   if (!query)

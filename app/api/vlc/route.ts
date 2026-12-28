@@ -17,11 +17,11 @@ export async function GET(req: Request) {
     url.password
   )
     return new Response("invalid", { status: 400 });
-  const body = "#EXTM3U\n#EXTINF:-1,CCloud\n" + url.href + "\n";
+  const body = "#EXTM3U\n#EXTINF:-1,OSHub Flix\n" + url.href + "\n";
   return new Response(body, {
     headers: {
       "Content-Type": "audio/x-mpegurl",
-      "Content-Disposition": 'attachment; filename="ccloud.m3u"',
+      "Content-Disposition": 'attachment; filename="oshub-flix.m3u"',
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

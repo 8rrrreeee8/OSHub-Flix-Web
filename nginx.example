@@ -1,23 +1,23 @@
-# CCloud PWA behind Nginx with a Let's Encrypt certificate.
-# 1. Point the DNS A record of pwa.example.com to this server.
+# OSHub Flix behind Nginx with a Let's Encrypt certificate (optional self-host).
+# 1. Point the DNS A record of flix.example.com to this server.
 # 2. apt install nginx certbot python3-certbot-nginx
-# 3. certbot --nginx -d pwa.example.com   (automatic renewal is enabled)
+# 3. certbot --nginx -d flix.example.com   (automatic renewal is enabled)
 # 4. Copy this file to /etc/nginx/sites-available/, enable it, reload nginx.
 # The app itself listens on 127.0.0.1:48082 (next start -H 127.0.0.1 -p 48082).
-# Login/history/favorites call the bot on loopback; never proxy those paths.
+# OSHub Flix is standalone and needs no bot service; the catalog routes run inside Next.js.
 
 server {
     listen 80;
-    server_name pwa.example.com;
+    server_name flix.example.com;
     return 301 https://$host$request_uri;
 }
 
 server {
     listen 443 ssl;
-    server_name pwa.example.com;
+    server_name flix.example.com;
 
-    # ssl_certificate     /etc/letsencrypt/live/pwa.example.com/fullchain.pem;
-    # ssl_certificate_key /etc/letsencrypt/live/pwa.example.com/privkey.pem;
+    # ssl_certificate     /etc/letsencrypt/live/flix.example.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/flix.example.com/privkey.pem;
 
     client_max_body_size 64k;
 

@@ -1,4 +1,4 @@
-import CCloud from "../components/CCloud";
+import OSHubFlix from "../components/OSHubFlix";
 export default function Home() {
-  return <CCloud />;
+  return <OSHubFlix />;
 }

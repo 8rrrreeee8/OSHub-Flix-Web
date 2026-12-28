@@ -31,7 +31,7 @@ export default function NotFound() {
           </Link>
         </div>
         <p className="notFoundBrand" dir="ltr">
-          CCloud
+          OSHub Flix
         </p>
       </section>
     </main>

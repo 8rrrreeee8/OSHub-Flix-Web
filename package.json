@@ -1,9 +1,9 @@
 {
-  "name": "ccloud-pwa",
-  "version": "2.2.9",
+  "name": "oshub-flix",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "CCloud on the web: Persian movies & series PWA synced with the Telegram bot",
+  "description": "OSHub Flix — standalone black & gold Persian movies & series PWA with local device favorites and history",
   "license": "MIT",
   "scripts": {
     "dev": "next dev --webpack",
@@ -30,10 +30,10 @@
     "playwright": "1.62.1",
     "typescript": "5.9.3"
   },
-  "author": "Hossein Pira",
-  "homepage": "https://pwa.ccloudtvapp.com",
+  "author": "OSHub",
+  "homepage": "https://github.com/8rrrreeee8/OSHub-Flix-Web",
   "repository": {
     "type": "git",
-    "url": "https://github.com/frank-vpl/CCloud-PWA.git"
+    "url": "https://github.com/8rrrreeee8/OSHub-Flix-Web.git"
   }
 }

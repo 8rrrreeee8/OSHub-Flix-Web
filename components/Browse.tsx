@@ -151,7 +151,7 @@ function Popular() {
   const { revision } = useShell();
   return (
     <>
-      <h2 className="subtitle">🔥 پردانلودهای سی‌کلاد</h2>
+      <h2 className="subtitle">🔥 محبوب‌ترین‌های OSHub Flix</h2>
       <Pages key={"popular" + revision} q={{ view: "popular" }} />
     </>
   );
